@@ -20,4 +20,4 @@ RUN pip install --no-deps -e .
 RUN useradd -m -u 10001 microguard && mkdir -p /data && chown microguard /data
 ENV MG_DATA_DIR=/data
 EXPOSE 8000
-CMD ["microguard", "serve", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "deploy/start.sh"]

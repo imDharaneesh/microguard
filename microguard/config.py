@@ -34,6 +34,7 @@ class Settings:
 
     github_app_id: str = field(default_factory=lambda: _env("GITHUB_APP_ID"))
     github_private_key_path: str = field(default_factory=lambda: _env("GITHUB_PRIVATE_KEY_PATH"))
+    github_private_key: str = field(default_factory=lambda: _env("GITHUB_PRIVATE_KEY").replace("\\n", "\n"))
     github_webhook_secret: str = field(default_factory=lambda: _env("GITHUB_WEBHOOK_SECRET"))
     github_token: str = field(default_factory=lambda: _env("GITHUB_TOKEN"))
     public_url: str = field(default_factory=lambda: _env("MG_PUBLIC_URL", "http://localhost:8000"))
@@ -49,7 +50,11 @@ class Settings:
     @property
     def db_url(self) -> str:
         if self.database_url:
-            return self.database_url
+            url = self.database_url
+            for prefix in ("postgres://", "postgresql://"):
+                if url.startswith(prefix):
+                    return "postgresql+psycopg://" + url[len(prefix):]
+            return url
         return f"sqlite:///{self.data_dir / 'microguard.db'}"
 
 

@@ -40,9 +40,10 @@ class GitHubClient:
     def token(self) -> str:
         if self._token:
             return self._token
-        if self.s.github_app_id and self.s.github_private_key_path and self.installation_id:
+        has_key = self.s.github_private_key or self.s.github_private_key_path
+        if self.s.github_app_id and has_key and self.installation_id:
             now = int(time.time())
-            key = Path(self.s.github_private_key_path).read_text()
+            key = self.s.github_private_key or Path(self.s.github_private_key_path).read_text()
             app_jwt = jwt.encode({"iat": now - 60, "exp": now + 540, "iss": self.s.github_app_id}, key, algorithm="RS256")
             r = httpx.post(f"{API}/app/installations/{self.installation_id}/access_tokens",
                            headers={"Authorization": f"Bearer {app_jwt}", "Accept": "application/vnd.github+json"}, timeout=20)
@@ -51,7 +52,7 @@ class GitHubClient:
         elif self.s.github_token:
             self._token = self.s.github_token
         else:
-            raise RuntimeError("No GitHub credentials: set GITHUB_APP_ID + GITHUB_PRIVATE_KEY_PATH, or GITHUB_TOKEN")
+            raise RuntimeError("No GitHub credentials: set GITHUB_APP_ID + GITHUB_PRIVATE_KEY (or _PATH), or GITHUB_TOKEN")
         return self._token
 
     def _req(self, method: str, path: str, **kw) -> httpx.Response:

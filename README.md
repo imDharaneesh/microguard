@@ -60,6 +60,10 @@ docker compose --profile llm up -d    # also start the LiteLLM gateway
 
 With Docker, set `MG_SANDBOX=docker`: exploit tests then run in a container with no network, a non-root user, all capabilities dropped and memory/CPU/process limits.
 
+## Hosted demo (Render)
+
+`render.yaml` deploys the API, dashboard and webhook endpoint plus a Postgres database: Render → New → Blueprint → pick this repository. On start it scans `demo-app` once so the dashboard has data. Render has no Docker daemon, so exploit tests run in local sandbox mode there: point it only at your own demo repository.
+
 ## Using it on a real repository
 
 1. **GitHub App** (recommended): see [docs/GITHUB_APP_SETUP.md](docs/GITHUB_APP_SETUP.md). Each pull request gets a `MicroGuard` check (success / action required / failure) and, on BLOCK, a fix pull request.

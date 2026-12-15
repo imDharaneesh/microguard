@@ -35,6 +35,9 @@ def _key_paths() -> tuple[Path, Path]:
 
 
 def load_or_create_key() -> Ed25519PrivateKey:
+    seed = os.environ.get("MG_SIGNING_SEED", "")
+    if seed:
+        return Ed25519PrivateKey.from_private_bytes(hashlib.sha256(seed.encode()).digest())
     priv_path, pub_path = _key_paths()
     if priv_path.exists():
         return serialization.load_pem_private_key(priv_path.read_bytes(), password=None)
@@ -46,8 +49,8 @@ def load_or_create_key() -> Ed25519PrivateKey:
 
 
 def public_key_pem() -> str:
-    load_or_create_key()
-    return _key_paths()[1].read_text()
+    key = load_or_create_key()
+    return key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()
 
 
 def key_id(pub: Ed25519PublicKey) -> str:

@@ -1,0 +1,34 @@
+# Render Blueprint: one web service (API + dashboard + GitHub webhook) and a Postgres database.
+# Hosted demo mode: no Docker daemon on Render, so exploit tests run in local sandbox mode.
+# Only connect repositories you trust (your own demo repo).
+services:
+  - type: web
+    name: microguard
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: microguard-db
+          property: connectionString
+      - key: MG_SIGNING_SEED
+        generateValue: true
+      - key: GITHUB_WEBHOOK_SECRET
+        generateValue: true
+      - key: MG_LLM_MODE
+        value: offline
+      - key: MG_SANDBOX
+        value: local
+      - key: MG_LOCAL_SCAN_ROOT
+        value: /app/demo-app
+      - key: MG_SEED_DEMO
+        value: "1"
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_PRIVATE_KEY
+        sync: false
+
+databases:
+  - name: microguard-db
+    plan: free
