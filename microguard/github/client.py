@@ -95,7 +95,7 @@ class GitHubClient:
                     title: str, body: str) -> str:
         self._req("POST", f"/repos/{repo}/git/refs", json={"ref": f"refs/heads/{branch}", "sha": base_sha})
         for path, content in files.items():
-            payload = {"message": f"MicroGuard: {title} ({path})", "content": base64.b64encode(content.encode()).decode(),
+            payload = {"message": f"{title}: {path}", "content": base64.b64encode(content.encode()).decode(),
                        "branch": branch}
             try:
                 existing = self._req("GET", f"/repos/{repo}/contents/{path}", params={"ref": branch}).json()

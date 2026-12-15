@@ -41,7 +41,7 @@ def process_pr_event(payload: dict) -> dict:
             files = {**ctx.patched_files, **ctx.regression_tests}
             fix_url = gh.open_fix_pr(
                 repo, base_branch=pr["head"]["ref"], base_sha=sha, branch=f"microguard/fix-{ctx.scan_id.lower()}",
-                files=files, title=f"MicroGuard: fix {len(ctx.patched_files)} file(s) for PR #{number}",
+                files=files, title=f"MicroGuard: fix {len(ctx.patched_files)} file(s) and add {len(ctx.regression_tests)} regression test(s) for PR #{number}",
                 body=markdown(ctx) + "\n\n```diff\n" + (ctx.combined_patch or "")[:50000] + "\n```",
             )
             ctx.log("record", f"fix PR opened: {fix_url}")
