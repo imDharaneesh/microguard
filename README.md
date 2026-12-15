@@ -15,7 +15,11 @@ Most scanners report what *might* be wrong and leave a person to sort out which 
 
 It never merges anything. It posts a GitHub check, opens a fix pull request into the author's branch, and keeps the exploit tests as regression tests.
 
-![dashboard](docs/images/dashboard.png)
+![overview](docs/images/dashboard.png)
+
+| Pull request decision | Proof for one issue |
+|---|---|
+| ![pull request](docs/images/pull-request.png) | ![proof](docs/images/proof.png) |
 
 ## Results (benchmark, offline mode, no LLM)
 

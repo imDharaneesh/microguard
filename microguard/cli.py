@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "scan":
         from .pipeline.orchestrator import scan_path
         from .report import text_table
-        ctx = scan_path(a.path, repo=f"local/{a.path}", changed_files=a.changed, persist=not a.no_persist)
+        ctx = scan_path(a.path, repo=f"local/{Path(a.path).resolve().name}", changed_files=a.changed, persist=not a.no_persist)
         print(text_table(ctx))
         for line in ctx.stage_log:
             print(f"  [{line['stage']}] {line['message'].splitlines()[0][:140]}")
