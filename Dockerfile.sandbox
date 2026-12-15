@@ -1,0 +1,8 @@
+# Sandbox image: runs a target repo's tests with NO network.
+# Dependencies a target app needs at test time must be baked in here (the sandbox cannot pip install).
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
+RUN pip install "pytest>=8" "flask>=3" "fastapi>=0.110" "httpx>=0.27" "requests>=2.31" "sqlalchemy>=2" \
+ && useradd -m -u 10001 runner && mkdir -p /work && chown runner /work
+USER 10001
+WORKDIR /work

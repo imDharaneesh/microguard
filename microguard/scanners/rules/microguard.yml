@@ -1,0 +1,55 @@
+rules:
+  - id: mg-sqli-dynamic-query
+    languages: [python]
+    severity: ERROR
+    message: SQL query is built from strings (f-string, concatenation or format). Use parameterised queries.
+    metadata: {class: sqli, cwe: CWE-89}
+    pattern-either:
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: $DB.execute("..." + $X, ...)
+      - pattern: $DB.execute($A + "...", ...)
+      - pattern: $DB.execute("...".format(...), ...)
+      - pattern: $DB.execute("..." % $X, ...)
+
+  - id: mg-route-object-by-id
+    languages: [python]
+    severity: INFO
+    message: Route loads an object by an ID taken from the URL. Check that the caller owns it.
+    metadata: {class: idor, cwe: CWE-639}
+    patterns:
+      - pattern: |
+          @$APP.$METHOD("$PATH", ...)
+          def $FUNC(..., $ID, ...):
+              ...
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: .*<(int:)?\w*id>.*
+      - metavariable-regex:
+          metavariable: $ID
+          regex: \w*id
+
+  - id: mg-hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: Credential-like value is hard-coded in source code.
+    metadata: {class: secret, cwe: CWE-798}
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(api_?key|secret|token|password|passwd).*
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^[A-Za-z0-9_\-]{16,}$
+
+  - id: mg-ssrf-user-url
+    languages: [python]
+    severity: WARNING
+    message: Outbound HTTP request uses a URL taken from the request.
+    metadata: {class: ssrf, cwe: CWE-918}
+    pattern-either:
+      - pattern: requests.$M(request.$SRC.get(...), ...)
+      - pattern: |
+          $U = request.$SRC.get(...)
+          ...
+          requests.$M($U, ...)

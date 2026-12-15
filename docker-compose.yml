@@ -1,0 +1,69 @@
+name: microguard
+
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://microguard:microguard@postgres:5432/microguard
+    REDIS_URL: redis://redis:6379/0
+    OPA_URL: http://opa:8181
+    LITELLM_BASE_URL: http://litellm:4000
+    MG_SANDBOX: docker
+    MG_DATA_DIR: /data
+  volumes:
+    - mgdata:/data
+    - ./secrets:/run/secrets:ro
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_started}
+    opa: {condition: service_started}
+
+services:
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+    command: ["microguard", "serve", "--host", "0.0.0.0", "--port", "8000"]
+
+  worker:
+    <<: *app
+    command: ["microguard", "worker"]
+    # The worker starts throwaway sandbox containers (no network) for exploit tests.
+    volumes:
+      - mgdata:/data
+      - ./secrets:/run/secrets:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  sandbox-image:
+    build: {context: ., dockerfile: Dockerfile.sandbox}
+    image: microguard-sandbox:latest
+    command: ["true"]
+    restart: "no"
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_USER: microguard, POSTGRES_PASSWORD: microguard, POSTGRES_DB: microguard}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U microguard"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  opa:
+    image: openpolicyagent/opa:latest
+    command: ["run", "--server", "--addr", "0.0.0.0:8181", "/policy/microguard.rego"]
+    volumes: ["./microguard/policy:/policy:ro"]
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    profiles: ["llm"]
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file: .env
+    volumes: ["./litellm/config.yaml:/app/config.yaml:ro"]
+    ports: ["4000:4000"]
+
+volumes:
+  mgdata:
+  pgdata:

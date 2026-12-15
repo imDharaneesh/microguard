@@ -1,0 +1,20 @@
+# MicroGuard test profile: tells exploit tests how to start the app and log in.
+framework: flask
+app_factory: app:create_app
+init_db: app:init_db
+login:
+  method: POST
+  path: /login
+  json:
+    user_id: "{user_id}"
+users: [1, 2]
+objects:
+  invoice_id:
+    id: 1
+    owner: 1
+auth_decorator: login_required
+current_user_expr: current_user_id()
+not_found_call: abort(404)
+owner_field: owner_id
+sensitive_tables: [invoices, users]
+exposure: public

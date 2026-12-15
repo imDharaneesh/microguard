@@ -1,0 +1,43 @@
+# Copy to .github/workflows/microguard.yml in the repository you want to protect.
+# Then make the "microguard" check required in branch protection.
+name: microguard
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MicroGuard
+        # Replace with your fork or a pinned release of this repository.
+        run: pip install "git+https://github.com/<org>/microguard.git"
+      - name: Install the app's own dependencies
+        run: if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Changed files
+        id: changed
+        run: echo "files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+      - name: Scan, prove, fix, decide
+        env:
+          MG_DATA_DIR: ${{ runner.temp }}/microguard
+          MG_LLM_MODE: offline
+        run: |
+          microguard scan . --changed ${{ steps.changed.outputs.files }} \
+            --json microguard-result.json --patch microguard-fix.diff --fail-on block
+      - name: Upload result, fix and receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: microguard
+          path: |
+            microguard-result.json
+            microguard-fix.diff

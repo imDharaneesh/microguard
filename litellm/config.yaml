@@ -1,0 +1,43 @@
+# LiteLLM gateway (self-hosted). MicroGuard only ever calls the aliases "detector" and "embedder".
+# Swap or add models here: no MicroGuard code changes are needed.
+#
+# Default for production: the company's own coding model served by vLLM inside its network.
+# Third-party models are opt-in: uncomment one only if your security policy allows sending
+# (redacted) code slices to that provider.
+
+model_list:
+  # 1) Default: self-hosted coding model on vLLM (needs a GPU host)
+  - model_name: detector
+    litellm_params:
+      model: hosted_vllm/Qwen/Qwen2.5-Coder-7B-Instruct
+      api_base: os.environ/VLLM_BASE_URL
+
+  # 2) Opt-in fallbacks (uncomment what your policy allows)
+  # - model_name: detector
+  #   litellm_params:
+  #     model: anthropic/claude-sonnet-4-5
+  #     api_key: os.environ/ANTHROPIC_API_KEY
+  # - model_name: detector
+  #   litellm_params:
+  #     model: gemini/gemini-2.5-flash
+  #     api_key: os.environ/GEMINI_API_KEY
+  # - model_name: detector
+  #   litellm_params:
+  #     model: openai/gpt-4.1-mini
+  #     api_key: os.environ/OPENAI_API_KEY
+
+  # Embeddings for the compliance agent (RAG)
+  - model_name: embedder
+    litellm_params:
+      model: hosted_vllm/nomic-ai/nomic-embed-text-v1.5
+      api_base: os.environ/VLLM_BASE_URL
+
+router_settings:
+  num_retries: 2
+  timeout: 60
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
