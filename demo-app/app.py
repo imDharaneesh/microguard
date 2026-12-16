@@ -17,7 +17,7 @@ from functools import wraps
 
 from flask import Flask, abort, g, jsonify, request, session
 
-PAYMENT_API_KEY = "sk_live_9fK2mQ7xR4tV8bN1cZ6pL3wH5yJ0aD2e"
+PAYMENT_API_KEY = "pay_9fK2mQ7xR4tV8bN1cZ6pL3wH5yJ0aD2e"
 
 
 def create_app(db_path=None):

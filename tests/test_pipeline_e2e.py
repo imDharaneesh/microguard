@@ -60,7 +60,7 @@ def test_fully_fixed_app_is_not_blocked(demo_copy):
     """After every bug is fixed by hand (including ownership on delete), nothing may be blocked."""
     from microguard.pipeline.orchestrator import scan_path
     src = (demo_copy / "app.py").read_text()
-    src = src.replace('PAYMENT_API_KEY = "sk_live_9fK2mQ7xR4tV8bN1cZ6pL3wH5yJ0aD2e"', 'PAYMENT_API_KEY = os.environ.get("PAYMENT_API_KEY", "")')
+    src = src.replace('PAYMENT_API_KEY = "pay_9fK2mQ7xR4tV8bN1cZ6pL3wH5yJ0aD2e"', 'PAYMENT_API_KEY = os.environ.get("PAYMENT_API_KEY", "")')
     src = src.replace("        if row is None:\n            abort(404)\n        return jsonify(dict(row))",
                       "        if row is None or row[\"owner_id\"] != current_user_id():\n            abort(404)\n        return jsonify(dict(row))")
     src = src.replace('    @app.delete("/admin/invoices/<int:invoice_id>")\n', '    @app.delete("/admin/invoices/<int:invoice_id>")\n    @login_required\n')
